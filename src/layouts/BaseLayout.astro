@@ -73,6 +73,7 @@ const structuredData = [jsonLd].flat().filter(Boolean);
     </script>
     <link rel="preload" href={fontLatin} as="font" type="font/woff2" crossorigin />
     {lang === 'tr' && <link rel="preload" href={fontLatinExt} as="font" type="font/woff2" crossorigin />}
+    <link rel="icon" href="/favicon.ico" sizes="32x32" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     {!noindex && <link rel="canonical" href={canonical} />}
     {!noindex && hreflangs.length > 1 && hreflangs.map(([code, href]) => <link rel="alternate" hreflang={code} href={absolute(href)} />)}
