@@ -4,3 +4,8 @@ dist
 .git
 .DS_Store
 .env*
+src/assets/generated
+*.md
+.vscode
+.idea
+.claude

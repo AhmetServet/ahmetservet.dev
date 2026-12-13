@@ -1,7 +1,10 @@
 {
   "skip": "Skip to content",
-  "navigationLabel": "Main navigation",
   "languageLabel": "Language",
+  "languageNames": { "en": "English", "tr": "Turkish" },
+  "siteTitle": "Ahmet Servet Polat — AI Engineer",
+  "jobTitle": "AI Engineer",
+  "metaDescription": "Computer engineer focused on AI agents, RAG pipelines, and machine learning, who also builds full-stack web and native iOS apps.",
   "nav": {
     "resume": "Résumé",
     "work": "Projects",
@@ -13,22 +16,35 @@
     "description": "View the current résumé in the browser or download a copy.",
     "download": "Download PDF",
     "open": "Open PDF in a new tab",
-    "viewerTitle": "Résumé PDF preview"
+    "viewerTitle": "Résumé PDF preview",
+    "pageAlt": "Résumé, page {page} of {total}"
   },
   "theme": {
-    "label": "Switch color theme",
-    "lightAction": "Switch to light theme",
-    "darkAction": "Switch to dark theme"
+    "label": "Dark theme"
   },
   "introLead": "",
-  "introRest": "I’m a computer engineer focused on AI: agents, RAG pipelines, and machine learning models. I also build full-stack web and native iOS apps, and take them from first design through launch and marketing.",
-  "email": "ahmetservet04@gmail.com",
+  "introRest": "I’m a computer engineer focused on AI: agents, RAG pipelines, and machine learning models. From 2025 to 2026 I built multi-agent systems as a software engineer intern at Amadeus, and I graduated in computer engineering in June 2026. I also build full-stack web and native iOS apps, and take them from first design through launch and marketing.",
   "github": "GitHub",
   "linkedin": "LinkedIn",
+  "copyEmail": "Copy",
+  "copyEmailLabel": "Copy email address",
+  "copied": "Copied",
   "back": "Back home",
+  "allProjects": "All projects",
+  "allWriting": "All writing",
+  "nextProject": "Next project",
+  "moreWriting": "More writing",
+  "onThisPage": "On this page",
+  "minRead": "{n} min read",
+  "untranslated": "This post isn’t available in English yet.",
+  "headingAnchor": "Link to this section",
+  "tableRegion": "Table, scrolls horizontally",
+  "enlargeImage": "Enlarge image",
+  "closeImage": "Close",
   "notFound": {
-    "title": "I think you lost.",
+    "title": "I think you’re lost.",
     "home": "Get me home",
-    "description": "The page you are looking for could not be found."
+    "description": "The page you are looking for could not be found.",
+    "suggestions": "Or try one of these"
   }
 }

@@ -1,14 +1,34 @@
 ---
 import '@fontsource-variable/dm-sans/wght.css';
 import '../styles/global.css';
-import AmbientBackground from '../components/backgrounds/AmbientBackground.jsx';
+import { ClientRouter } from 'astro:transitions';
+import fontLatin from '@fontsource-variable/dm-sans/files/dm-sans-latin-wght-normal.woff2?url';
+import fontLatinExt from '@fontsource-variable/dm-sans/files/dm-sans-latin-ext-wght-normal.woff2?url';
 import { copy, rootFor } from '../i18n/index.mjs';
+import { locales, site, themeColors } from '../site.mjs';
 
-const { lang = 'en', title = 'Ahmet Servet Polat', description = 'Projects, writing, and a place to think in public.', alternatePath, alternateIsTranslation = true, animateBackground = true } = Astro.props;
+const {
+  lang = 'en',
+  title,
+  description,
+  alternates = {},
+  noindex = false,
+  animateBackground = true,
+  ogImage = lang === 'tr' ? '/og/tr/home.png' : '/og/home.png',
+  ogType = 'website',
+  jsonLd
+} = Astro.props;
+
 const t = copy[lang];
+const pageTitle = title ?? t.siteTitle;
+const pageDescription = description ?? t.metaDescription;
 const path = Astro.url.pathname;
-const alternateHref = alternatePath || rootFor(lang === 'en' ? 'tr' : 'en');
+const canonical = new URL(alternates[lang] ?? path, Astro.site).href;
+const absolute = href => new URL(href, Astro.site).href;
+const hreflangs = Object.entries(alternates).filter(([, href]) => href);
 const variant = import.meta.env.PUBLIC_BACKGROUND_EFFECT?.toLowerCase() === 'silk' ? 'silk' : 'grainient';
+const ogLocale = { en: 'en_US', tr: 'tr_TR' };
+const structuredData = [jsonLd].flat().filter(Boolean);
 ---
 
 <!doctype html>
@@ -17,36 +37,84 @@ const variant = import.meta.env.PUBLIC_BACKGROUND_EFFECT?.toLowerCase() === 'sil
     <meta charset="utf-8" />
     <meta name="darkreader-lock" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="description" content={description} />
-    <meta name="theme-color" content="#e7e7e6" />
-    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-    <link rel="canonical" href={new URL(path, Astro.site)} />
-    {alternateIsTranslation && <link rel="alternate" hreflang={lang === 'en' ? 'tr' : 'en'} href={new URL(alternateHref, Astro.site)} />}
-    <title>{title}</title>
-    <script is:inline>
-      try {
-        const saved = localStorage.getItem('color-theme');
-        document.documentElement.dataset.theme = saved || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
-      } catch {
-        document.documentElement.dataset.theme = 'light';
-      }
+    <title>{pageTitle}</title>
+    <meta name="description" content={pageDescription} />
+    <meta name="theme-color" content={themeColors.light} />
+    {noindex && <meta name="robots" content="noindex" />}
+    <script is:inline define:vars={{ colors: themeColors }}>
+      (() => {
+        if (window.__theme) { window.__theme.apply(); return; }
+        const media = matchMedia('(prefers-color-scheme: dark)');
+        const read = () => {
+          try {
+            const value = localStorage.getItem('color-theme');
+            return value === 'dark' || value === 'light' ? value : null;
+          } catch { return null; }
+        };
+        let saved = read();
+        const system = () => (media.matches ? 'dark' : 'light');
+        const set = theme => {
+          document.documentElement.dataset.theme = theme;
+          document.querySelector('meta[name="theme-color"]')?.setAttribute('content', colors[theme]);
+        };
+        const save = theme => {
+          saved = theme;
+          try {
+            if (theme) localStorage.setItem('color-theme', theme);
+            else localStorage.removeItem('color-theme');
+          } catch { /* the choice still applies for this visit */ }
+        };
+        const apply = () => set(saved || system());
+        window.__theme = { apply, set, save, system };
+        apply();
+        document.addEventListener('astro:after-swap', apply);
+        media.addEventListener('change', () => { if (!saved) apply(); });
+      })();
     </script>
+    <link rel="preload" href={fontLatin} as="font" type="font/woff2" crossorigin />
+    {lang === 'tr' && <link rel="preload" href={fontLatinExt} as="font" type="font/woff2" crossorigin />}
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    {!noindex && <link rel="canonical" href={canonical} />}
+    {!noindex && hreflangs.length > 1 && hreflangs.map(([code, href]) => <link rel="alternate" hreflang={code} href={absolute(href)} />)}
+    {!noindex && hreflangs.length > 1 && alternates.en && <link rel="alternate" hreflang="x-default" href={absolute(alternates.en)} />}
+    <link rel="alternate" type="application/rss+xml" title={`${site.name} — RSS`} href="/rss.xml" />
+    <meta property="og:site_name" content={site.name} />
+    <meta property="og:type" content={ogType} />
+    <meta property="og:title" content={pageTitle} />
+    <meta property="og:description" content={pageDescription} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={absolute(ogImage)} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={pageTitle} />
+    <meta property="og:locale" content={ogLocale[lang]} />
+    {hreflangs.filter(([code]) => code !== lang).map(([code]) => <meta property="og:locale:alternate" content={ogLocale[code]} />)}
+    <meta name="twitter:card" content="summary_large_image" />
+    {structuredData.map(data => <script type="application/ld+json" set:html={JSON.stringify(data)} />)}
+    <ClientRouter />
   </head>
   <body>
     <a class="skip-link" href="#main">{t.skip}</a>
-    <div class="ambient-background" data-static={!animateBackground ? 'true' : undefined} aria-hidden="true">
-      {animateBackground && <AmbientBackground variant={variant} client:only="react" />}
-    </div>
+    {animateBackground
+      ? <div class="ambient-background" data-variant={variant} aria-hidden="true" transition:persist="ambient" />
+      : <div class="ambient-background" data-static="true" aria-hidden="true" />}
     <div class="page-frame">
       <header class="site-header shell">
-        <a class="brand" href={rootFor(lang)}>Ahmet Servet Polat</a>
+        <a class="brand" href={rootFor(lang)}>{site.name}</a>
         <div class="header-controls">
-          <div class="language-switch" aria-label={t.languageLabel}>
-            <a href={lang === 'en' ? path : alternateHref} lang="en" aria-current={lang === 'en' ? 'page' : undefined}>EN</a>
-            <span aria-hidden="true">/</span>
-            <a href={lang === 'tr' ? path : alternateHref} lang="tr" aria-current={lang === 'tr' ? 'page' : undefined}>TR</a>
-          </div>
-          <button id="theme-toggle" class="theme-toggle" type="button" aria-label={t.theme.label} aria-pressed="false" data-light={t.theme.lightAction} data-dark={t.theme.darkAction}>
+          <nav class="language-switch" aria-label={t.languageLabel}>
+            {locales.map((code, index) => (
+              <>
+                {index > 0 && <span class="language-separator" aria-hidden="true">/</span>}
+                {code === lang
+                  ? <a href={alternates[code] ?? path} lang={code} aria-current="page">{code.toUpperCase()}</a>
+                  : alternates[code]
+                    ? <a href={alternates[code]} lang={code} hreflang={code}>{code.toUpperCase()}</a>
+                    : <span class="language-unavailable" lang={code} title={copy[code].untranslated}><span aria-hidden="true">{code.toUpperCase()}</span><span class="sr-only">{copy[code].untranslated}</span></span>}
+              </>
+            ))}
+          </nav>
+          <button id="theme-toggle" class="theme-toggle" type="button" aria-label={t.theme.label} title={t.theme.label} aria-pressed="false">
             <svg class="theme-icon theme-icon-sun" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
               <circle cx="12" cy="12" r="3.5" fill="none" stroke="currentColor" stroke-width="1.5" />
               <path d="M12 2.75v2.25M12 19v2.25M21.25 12H19M5 12H2.75M18.54 5.46l-1.6 1.6M7.06 16.94l-1.6 1.6M18.54 18.54l-1.6-1.6M7.06 7.06l-1.6-1.6" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="1.5" />
@@ -58,25 +126,11 @@ const variant = import.meta.env.PUBLIC_BACKGROUND_EFFECT?.toLowerCase() === 'sil
         </div>
       </header>
 
-      <main id="main" class="shell"><slot /></main>
+      <main id="main" class="shell" tabindex="-1"><slot /></main>
     </div>
     <script>
-      const button = document.querySelector('#theme-toggle');
-      const lightText = button?.dataset.light;
-      const darkText = button?.dataset.dark;
-      const sync = () => {
-        if (!button) return;
-        const dark = document.documentElement.dataset.theme === 'dark';
-        button.setAttribute('aria-pressed', String(dark));
-        button.setAttribute('aria-label', dark ? lightText : darkText);
-      };
-      sync();
-      button?.addEventListener('click', () => {
-        const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
-        document.documentElement.dataset.theme = next;
-        try { localStorage.setItem('color-theme', next); } catch { /* theme still works without storage */ }
-        sync();
-      });
+      import '../scripts/ui.js';
+      import '../scripts/ambient/index.js';
     </script>
   </body>
 </html>

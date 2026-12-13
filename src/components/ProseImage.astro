@@ -1,0 +1,39 @@
+---
+// Renders Markdown images in MDX content (passed as `components.img`).
+// The caption is the image title when given, otherwise its alt text.
+import { Picture, getImage } from 'astro:assets';
+
+const { src, alt = '', title, priority } = Astro.props;
+const isLocal = typeof src === 'object' && src !== null && 'width' in src;
+const eager = priority === true || priority === 'true';
+// Large landscape images (charts, screenshot strips) get a wider column on
+// desktop; small ones stay in the text column so they are never upscaled.
+const wide = isLocal && src.width >= 1200 && src.width / src.height >= 1.25;
+const sizes = wide
+  ? '(min-width: 940px) 860px, calc(100vw - 36px)'
+  : '(min-width: 700px) 640px, calc(100vw - 36px)';
+const widths = isLocal
+  ? [...new Set([480, 640, 860, 1280, 1720].map(w => Math.min(w, src.width)))]
+  : undefined;
+const full = isLocal ? await getImage({ src, width: Math.min(src.width, 2400), format: 'webp' }) : undefined;
+const caption = title || alt;
+---
+
+<figure class:list={['prose-figure', { 'is-wide': wide }]}>
+  {isLocal
+    ? <Picture
+        src={src}
+        alt={alt}
+        formats={['avif']}
+        fallbackFormat="webp"
+        widths={widths}
+        sizes={sizes}
+        loading={eager ? 'eager' : 'lazy'}
+        fetchpriority={eager ? 'high' : 'auto'}
+        decoding="async"
+        data-zoomable
+        data-full={full?.src}
+      />
+    : <img src={src} alt={alt} loading="lazy" decoding="async" />}
+  {caption && <figcaption aria-hidden={title ? undefined : 'true'}>{caption}</figcaption>}
+</figure>

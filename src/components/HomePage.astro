@@ -1,63 +1,66 @@
 ---
-import { getCollection } from 'astro:content';
 import BaseLayout from '../layouts/BaseLayout.astro';
-import { copy, rootFor } from '../i18n/index.mjs';
+import { copy, formatDate, localePath } from '../i18n/index.mjs';
+import { getProjects, getPostsFor, projectHref, writingHref } from '../lib/content.mjs';
+import { personSchema } from '../lib/structured-data.mjs';
+import { site } from '../site.mjs';
 
 const { lang = 'en' } = Astro.props;
 const t = copy[lang];
-const projectEntries = (await getCollection('projects', ({ data }) => data.locale === lang))
-  .sort((a, b) => a.data.order - b.data.order);
-const writingEntries = (await getCollection('writing', ({ data }) => data.locale === 'en'))
-  .sort((a, b) => Date.parse(b.data.publishedAt) - Date.parse(a.data.publishedAt));
-const dateFormatter = new Intl.DateTimeFormat(lang === 'tr' ? 'tr-TR' : 'en-GB', {
-  day: 'numeric',
-  month: 'short',
-  year: 'numeric',
-  timeZone: 'UTC'
-});
-const resumePath = lang === 'tr' ? '/tr/resume/' : '/resume/';
+const projects = await getProjects(lang);
+const posts = await getPostsFor(lang);
 ---
 
-<BaseLayout lang={lang} alternatePath={rootFor(lang === 'en' ? 'tr' : 'en')} description={`${t.introLead} ${t.introRest}`}>
+<BaseLayout lang={lang} alternates={{ en: '/', tr: '/tr/' }} jsonLd={personSchema(lang)}>
   <div class="homepage">
     <section class="intro" aria-labelledby="intro-title">
       <h1 id="intro-title">
         {t.introLead && <><em>{t.introLead}</em>{' '}</>}
         {t.introRest}
       </h1>
-      <a class="resume-link" href={resumePath}>{t.nav.resume}</a>
+      <a class="resume-link" href={localePath(lang, '/resume/')}>{t.nav.resume}</a>
     </section>
 
     <section class="plain-section" id="work" aria-labelledby="work-title">
       <h2 id="work-title">{t.nav.work}</h2>
-      <div class="plain-links">
-        {projectEntries.map(entry => (
-          <a href={`${lang === 'tr' ? '/tr' : ''}/projects/${entry.data.path}/`}>{entry.data.title}</a>
+      <ul class="entry-list" role="list">
+        {projects.map(entry => (
+          <li class="entry">
+            <a href={projectHref(lang, entry.data.path)}>{entry.data.title}</a>
+            <p class="entry-description">{entry.data.description}</p>
+          </li>
         ))}
-      </div>
+      </ul>
     </section>
 
     <section class="plain-section" id="writing" aria-labelledby="writing-title">
       <h2 id="writing-title">{t.nav.writing}</h2>
-      <div class="plain-links">
-        {writingEntries.map(entry => (
-          <div class="writing-entry">
-            <a href={`/writing/${entry.data.slug}/`}>{entry.data.title}</a>
-            <time class="writing-date" datetime={entry.data.publishedAt}>
-              {dateFormatter.format(new Date(entry.data.publishedAt))}
-            </time>
-          </div>
+      <ul class="entry-list entry-list-compact" role="list">
+        {posts.map(entry => (
+          <li class="writing-entry">
+            <a href={writingHref(entry.data.locale, entry.data.slug)} lang={entry.data.locale !== lang ? entry.data.locale : undefined}>{entry.data.title}</a>
+            <span class="writing-meta">
+              {entry.data.locale !== lang && <span class="entry-lang">{t.languageNames[entry.data.locale]}</span>}
+              <time class="writing-date" datetime={entry.data.publishedAt}>{formatDate(lang, entry.data.publishedAt)}</time>
+            </span>
+          </li>
         ))}
-      </div>
+      </ul>
     </section>
 
     <section class="plain-section connect-section" id="contact" aria-labelledby="contact-title">
       <h2 id="contact-title">{t.nav.contact}</h2>
-      <div class="plain-links">
-        <a href={`mailto:${t.email}`}>{t.email}</a>
-        <a href="https://www.linkedin.com/in/ahmetservetpolat/" target="_blank" rel="noopener noreferrer">{t.linkedin}</a>
-        <a href="https://github.com/AhmetServet" target="_blank" rel="noopener noreferrer">{t.github}</a>
-      </div>
+      <ul class="entry-list entry-list-compact" role="list">
+        <li class="email-row">
+          <a href={`mailto:${site.email}`}>{site.email}</a>
+          <button class="copy-email" type="button" hidden aria-label={t.copyEmailLabel} data-email={site.email} data-copy={t.copyEmail} data-copied={t.copied}>
+            <span class="copy-label">{t.copyEmail}</span>
+          </button>
+          <span class="copy-status sr-only" role="status"></span>
+        </li>
+        <li><a href={site.linkedin} target="_blank" rel="noopener noreferrer">{t.linkedin}</a></li>
+        <li><a href={site.github} target="_blank" rel="noopener noreferrer">{t.github}</a></li>
+      </ul>
     </section>
   </div>
 </BaseLayout>

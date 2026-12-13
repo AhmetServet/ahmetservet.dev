@@ -1,0 +1,37 @@
+---
+title: "Unmatch: Fotoğraf ve Video Temizleyici"
+description: Galeriyi flört uygulaması tarzı kaydırmalarla temizleyen, her fotoğrafı ve kararı cihazda tutan native bir iOS uygulaması.
+locale: tr
+path: unmatch
+order: 2
+appStoreUrl: https://apps.apple.com/app/unmatch-photo-video-cleaner/id6840355257
+applicationCategory: MultimediaApplication
+---
+
+Unmatch, galeriyi temizlemek için geliştirdiğim native bir iOS uygulaması. Bir deste seçiyorsun, sonra her fotoğraf veya video için kaydırarak karar veriyorsun: sola kaydırınca siliniyor, sağa kaydırınca kalıyor, yukarı kaydırınca favorilere ekleniyor. Her şey cihazda oluyor. Fotoğraflar, videolar ve kararlar telefondan hiç çıkmıyor.
+
+Unmatch, iPhone ve iPad için [App Store'da](https://apps.apple.com/app/unmatch-photo-video-cleaner/id6840355257) yayında.
+
+![Dört Unmatch ekranı: bir fotoğrafı kaydırma, en iyisi yıldızlanmış benzer kareler, akıllı desteler ve silinmeden önceki inceleme yığını](./images/unmatch/screens.webp)
+
+## Neler yapıyor
+
+- Silmek için sola, tutmak için sağa, favorilere de eklenen bir "crush" için yukarı kaydırma.
+- Akıllı desteler: en iyisi işaretlenmiş benzer kareler, bulanık ve dağınık fotoğraflar, fişler ve ekran görüntüleri, boyuta göre sıralanmış videolar.
+- Ayrılık modu: birlikte olduğunuz tarihleri seçip o döneme ait her şeyi gözden geçirme. Yalnızca tarihe göre filtreliyor, yüzlere hiç bakmıyor.
+- Geçmişte Bugün, aylık oturumlar ve paylaşılabilir yıllık Galeri Özeti.
+- Yığını inceleyip onaylamadan hiçbir şey silinmiyor. Silinen öğeler iOS'ta 30 gün boyunca Son Silinenler'de kalıyor.
+
+## Nasıl yapıldı
+
+Uygulama SwiftUI ve Swift 6 ile yazıldı. Fotoğraf arşivi için PhotoKit, video oynatma için AVFoundation kullanılıyor. Benzer fotoğraf ve bulanıklık tespiti, Apple'ın Vision framework'üyle cihazda çalışıyor. Hesap, giriş ya da analitik yok.
+
+Gelir modeli sunucu olmadan çalışıyor: StoreKit 2 abonelikleri, ömür boyu satın alma ve geri kazanım teklifleri. Uygulama 8 dile yerelleştirildi. App Store tarafında özel ürün sayfaları ve uygulama içi etkinlikler kullanılıyor.
+
+## Teknolojiler
+
+SwiftUI, Swift 6, PhotoKit, AVFoundation, Vision, StoreKit 2.
+
+## Bağlantılar
+
+- [App Store'da Unmatch](https://apps.apple.com/app/unmatch-photo-video-cleaner/id6840355257)

@@ -1,22 +1,49 @@
 ---
 import { render } from 'astro:content';
 import BaseLayout from '../layouts/BaseLayout.astro';
+import ProseImage from './ProseImage.astro';
+import TableOfContents from './TableOfContents.astro';
 import { copy, rootFor } from '../i18n/index.mjs';
+import { getProjects, getTranslation, projectHref } from '../lib/content.mjs';
+import { projectSchema } from '../lib/structured-data.mjs';
+import { site } from '../site.mjs';
 
 const { entry, lang } = Astro.props;
 const t = copy[lang];
-const { Content } = await render(entry);
-const alternatePath = lang === 'en'
-  ? `/tr/projects/${entry.data.path}/`
-  : `/projects/${entry.data.path}/`;
+const { Content, headings } = await render(entry);
+const path = projectHref(lang, entry.data.path);
+const alternates = { [lang]: path };
+for (const code of ['en', 'tr']) {
+  if (code !== lang && await getTranslation('projects', entry, code)) alternates[code] = projectHref(code, entry.data.path);
+}
+const projects = await getProjects(lang);
+const next = projects[(projects.findIndex(p => p.id === entry.id) + 1) % projects.length];
+const ogImage = `/og${path}index.png`;
 ---
 
-<BaseLayout lang={lang} title={`${entry.data.title} — Ahmet Servet Polat`} description={entry.data.description} alternatePath={alternatePath}>
+<BaseLayout
+  lang={lang}
+  title={`${entry.data.title} — ${site.name}`}
+  description={entry.data.description}
+  alternates={alternates}
+  ogImage={ogImage}
+  ogType="article"
+  jsonLd={projectSchema(entry, path, ogImage)}
+>
   <article class="detail-page article-page">
-    <a class="back-link" href={rootFor(lang)}>{t.back}</a>
+    <a class="back-link" href={`${rootFor(lang)}#work`}>{t.allProjects}</a>
     <header class="detail-header">
       <h1>{entry.data.title}</h1>
     </header>
-    <div class="article-prose"><Content /></div>
+    <TableOfContents headings={headings} label={t.onThisPage} />
+    <div class="article-prose" data-enlarge={t.enlargeImage} data-close={t.closeImage}>
+      <Content components={{ img: ProseImage }} />
+    </div>
+    {next && next.id !== entry.id && (
+      <nav class="detail-end" aria-labelledby="next-project-label">
+        <p class="detail-end-label" id="next-project-label">{t.nextProject}</p>
+        <a href={projectHref(lang, next.data.path)}>{next.data.title}</a>
+      </nav>
+    )}
   </article>
 </BaseLayout>

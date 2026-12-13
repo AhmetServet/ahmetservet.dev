@@ -1,7 +1,10 @@
 {
   "skip": "İçeriğe geç",
-  "navigationLabel": "Ana gezinme",
   "languageLabel": "Dil seçimi",
+  "languageNames": { "en": "İngilizce", "tr": "Türkçe" },
+  "siteTitle": "Ahmet Servet Polat — Yapay Zekâ Mühendisi",
+  "jobTitle": "Yapay Zekâ Mühendisi",
+  "metaDescription": "Yapay zekâ agent’ları, RAG pipeline’ları ve makine öğrenmesi üzerine çalışan, full-stack web ve native iOS uygulamaları da geliştiren bir bilgisayar mühendisi.",
   "nav": {
     "resume": "CV",
     "work": "Projeler",
@@ -13,22 +16,35 @@
     "description": "Güncel CV'yi tarayıcıda görüntüleyin veya bir kopyasını indirin.",
     "download": "PDF'yi indir",
     "open": "PDF'yi yeni sekmede aç",
-    "viewerTitle": "CV PDF önizlemesi"
+    "viewerTitle": "CV PDF önizlemesi",
+    "pageAlt": "CV, sayfa {page} / {total}"
   },
   "theme": {
-    "label": "Renk temasını değiştir",
-    "lightAction": "Açık temaya geç",
-    "darkAction": "Koyu temaya geç"
+    "label": "Koyu tema"
   },
   "introLead": "",
-  "introRest": "Yapay zekâ üzerine çalışan bir bilgisayar mühendisiyim; agent’lar, RAG pipeline’ları ve makine öğrenmesi modelleri geliştiriyorum. Full-stack web ve native iOS uygulamaları da yapıyorum; tasarımdan yayına ve pazarlamaya kadar her aşamayı kendim yürütüyorum.",
-  "email": "ahmetservet04@gmail.com",
+  "introRest": "Yapay zekâ üzerine çalışan bir bilgisayar mühendisiyim; agent’lar, RAG pipeline’ları ve makine öğrenmesi modelleri geliştiriyorum. 2025–2026 arasında Amadeus’ta yazılım mühendisi stajyeri olarak çoklu agent sistemleri geliştirdim ve Haziran 2026’da bilgisayar mühendisliğinden mezun oldum. Full-stack web ve native iOS uygulamaları da yapıyorum; tasarımdan yayına ve pazarlamaya kadar her aşamayı kendim yürütüyorum.",
   "github": "GitHub",
   "linkedin": "LinkedIn",
+  "copyEmail": "Kopyala",
+  "copyEmailLabel": "E-posta adresini kopyala",
+  "copied": "Kopyalandı",
   "back": "Ana sayfa",
+  "allProjects": "Tüm projeler",
+  "allWriting": "Tüm yazılar",
+  "nextProject": "Sonraki proje",
+  "moreWriting": "Diğer yazılar",
+  "onThisPage": "Bu sayfada",
+  "minRead": "{n} dk okuma",
+  "untranslated": "Bu yazının Türkçe çevirisi henüz yok.",
+  "headingAnchor": "Bu bölüme bağlantı",
+  "tableRegion": "Tablo, yatay kaydırılabilir",
+  "enlargeImage": "Görseli büyüt",
+  "closeImage": "Kapat",
   "notFound": {
     "title": "Sanırım kayboldun.",
     "home": "Beni ana sayfaya götür",
-    "description": "Aradığınız sayfa bulunamadı."
+    "description": "Aradığınız sayfa bulunamadı.",
+    "suggestions": "Ya da bunlardan birine göz at"
   }
 }

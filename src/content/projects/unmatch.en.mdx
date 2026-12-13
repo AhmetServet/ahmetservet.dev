@@ -1,0 +1,37 @@
+---
+title: "Unmatch: Photo & Video Cleaner"
+description: A native iOS app that cleans up the camera roll with dating-app style swipes, keeping every photo and decision on the device.
+locale: en
+path: unmatch
+order: 2
+appStoreUrl: https://apps.apple.com/app/unmatch-photo-video-cleaner/id6840355257
+applicationCategory: MultimediaApplication
+---
+
+Unmatch is a native iOS app for cleaning up the camera roll. You pick a deck, then decide on each photo or video with a swipe: left to delete it, right to keep it, and up to keep it as a favorite. Everything happens on the device. Photos, videos, and decisions never leave the phone.
+
+Unmatch is available on the [App Store](https://apps.apple.com/app/unmatch-photo-video-cleaner/id6840355257) for iPhone and iPad.
+
+![Four Unmatch screens: swiping on a photo, similar shots with the best one starred, the smart decks, and the review pile before anything is deleted](./images/unmatch/screens.webp)
+
+## What it does
+
+- Swipe left to unmatch, right to keep, and up for a "crush" that also goes to Favorites.
+- Smart decks: similar shots with the best one marked, blurry and cluttered photos, receipts and screenshots, and videos sorted by size.
+- Breakup mode: pick the dates you were together and review everything from that time. It filters by date only and never looks at faces.
+- On This Day, month-by-month sessions, and a shareable Camera Roll Recap for the year.
+- Nothing is deleted until you review the pile and confirm. iOS then keeps deleted items in Recently Deleted for 30 days.
+
+## How it is built
+
+The app is written in SwiftUI and Swift 6, with PhotoKit for the photo library and AVFoundation for video playback. Similar-photo and blur detection run on the device with Apple's Vision framework. There is no account, no sign-in, and no analytics.
+
+Monetization works without a server: StoreKit 2 subscriptions, a lifetime purchase, and win-back offers. The app is localized into 8 languages, and its App Store presence uses custom product pages and in-app events.
+
+## Stack
+
+SwiftUI, Swift 6, PhotoKit, AVFoundation, Vision, StoreKit 2.
+
+## Links
+
+- [Unmatch on the App Store](https://apps.apple.com/app/unmatch-photo-video-cleaner/id6840355257)

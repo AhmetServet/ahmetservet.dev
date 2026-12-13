@@ -1,0 +1,14 @@
+---
+// Section links for long pages; only rendered when there are enough sections.
+const { headings = [], label, min = 4 } = Astro.props;
+const sections = headings.filter(heading => heading.depth === 2);
+---
+
+{sections.length >= min && (
+  <nav class="toc" aria-labelledby="toc-label">
+    <p class="toc-label" id="toc-label">{label}</p>
+    <ol role="list">
+      {sections.map(heading => <li><a href={`#${heading.slug}`}>{heading.text}</a></li>)}
+    </ol>
+  </nav>
+)}

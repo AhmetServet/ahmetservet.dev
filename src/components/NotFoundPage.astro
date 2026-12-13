@@ -1,0 +1,45 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { copy, rootFor } from '../i18n/index.mjs';
+import { getPostsFor, getProjects, projectHref, writingHref } from '../lib/content.mjs';
+import { site } from '../site.mjs';
+
+const { lang = 'en' } = Astro.props;
+const t = copy[lang];
+const projects = await getProjects(lang);
+const posts = await getPostsFor(lang);
+---
+
+<BaseLayout
+  lang={lang}
+  title={`404 — ${site.name}`}
+  description={t.notFound.description}
+  alternates={{ en: '/', tr: '/tr/' }}
+  noindex
+>
+  <section class="not-found" aria-labelledby="not-found-title">
+    <p class="not-found-code" aria-hidden="true">404</p>
+    <h1 id="not-found-title"><em>{t.notFound.title}</em></h1>
+    <a class="not-found-link" href={rootFor(lang)}>{t.notFound.home}</a>
+  </section>
+
+  <nav class="not-found-suggestions" aria-labelledby="not-found-suggestions-title">
+    <p class="detail-end-label" id="not-found-suggestions-title">{t.notFound.suggestions}</p>
+    <div class="not-found-columns">
+      <div>
+        <h2>{t.nav.work}</h2>
+        <ul class="entry-list entry-list-compact" role="list">
+          {projects.map(entry => <li><a href={projectHref(lang, entry.data.path)}>{entry.data.title}</a></li>)}
+        </ul>
+      </div>
+      <div>
+        <h2>{t.nav.writing}</h2>
+        <ul class="entry-list entry-list-compact" role="list">
+          {posts.map(entry => (
+            <li><a href={writingHref(entry.data.locale, entry.data.slug)} lang={entry.data.locale !== lang ? entry.data.locale : undefined}>{entry.data.title}</a></li>
+          ))}
+        </ul>
+      </div>
+    </div>
+  </nav>
+</BaseLayout>
